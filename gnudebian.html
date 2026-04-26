@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processo de Solicitações Internas - Diagrama BPMN (AS-IS)</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --header-bg: #1a2332;
+            --text: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-amber: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --accent-pink: #ec4899;
+            --border: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+            --radius: 12px;
+            --transition: 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: var(--header-bg);
+            border-bottom: 2px solid var(--border);
+            padding: 20px 32px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+        header .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .legend-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            padding: 14px 24px;
+            background: #1a2332;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+        }
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+        .legend-dot.start {
+            background: var(--accent-green);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+        }
+        .legend-dot.end {
+            background: var(--accent-red);
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+            border-radius: 50%;
+            border: 3px solid var(--accent-red);
+            width: 18px;
+            height: 18px;
+        }
+        .legend-dot.task {
+            background: var(--accent-blue);
+            border-radius: 4px;
+            width: 18px;
+            height: 14px;
+            box-shadow: 0 0 6px rgba(59, 130, 246, 0.4);
+        }
+        .legend-dot.gateway {
+            width: 18px;
+            height: 18px;
+            background: var(--accent-amber);
+            transform: rotate(45deg);
+            border-radius: 3px;
+            box-shadow: 0 0 6px rgba(245, 158, 11, 0.4);
+        }
+        .legend-flow {
+            width: 28px;
+            height: 2px;
+            background: var(--text-secondary);
+            position: relative;
+        }
+        .legend-flow::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: -4px;
+            border-left: 8px solid var(--text-secondary);
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+        }
+        .legend-flow.dashed {
+            background: repeating-linear-gradient(90deg, #94a3b8 0px, #94a3b8 4px, transparent 4px, transparent 8px);
+            width: 28px;
+        }
+        .legend-flow.dashed::after {
+            border-left-color: #94a3b8;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 24px 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Swimlane Row */
+        .swimlane {
+            display: flex;
+            gap: 0;
+            min-height: 160px;
+            align-items: stretch;
+            transition: var(--transition);
+        }
+        .swimlane-label {
+            width: 200px;
+            min-width: 200px;
+            background: var(--card-bg);
+            border-radius: var(--radius) 0 0 var(--radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 1px solid var(--border);
+            border-right: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            position: relative;
+            letter-spacing: -0.01em;
+            transition: var(--transition);
+            z-index: 2;
+        }
+        .swimlane-label .role-icon {
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+        }
+        .swimlane-label .role-name {
+            color: var(--text);
+            line-height: 1.3;
+        }
+        .swimlane:nth-child(2) .swimlane-label {
+            border-top: 3px solid var(--accent-purple);
+        }
+        .swimlane:nth-child(3) .swimlane-label {
+            border-top: 3px solid var(--accent-blue);
+        }
+        .swimlane:nth-child(4) .swimlane-label {
+            border-top: 3px solid var(--accent-amber);
+        }
+        .swimlane:nth-child(5) .swimlane-label {
+            border-top: 3px solid var(--accent-green);
+        }
+        .swimlane:nth-child(6) .swimlane-label {
+            border-top: 3px solid var(--accent-cyan);
+        }
+        .swimlane:nth-child(7) .swimlane-label {
+            border-top: 3px solid var(--accent-pink);
+        }
+        .swimlane:nth-child(8) .swimlane-label {
+            border-top: 3px solid var(--accent-red);
+        }
+
+        .swimlane-content {
+            flex: 1;
+            background: #1a2332;
+            border: 1px solid var(--border);
+            border-radius: 0 var(--radius) var(--radius) 0;
+            padding: 16px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 20px;
+            position: relative;
+            overflow-x: auto;
+            transition: var(--transition);
+        }
+        .swimlane-content::-webkit-scrollbar {
+            height: 6px;
+        }
+        .swimlane-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .swimlane-content::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        /* BPMN Nodes */
+        .bpmn-node {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all var(--transition);
+            position: relative;
+            white-space: nowrap;
+            user-select: none;
+            flex-shrink: 0;
+            letter-spacing: -0.01em;
+            border: 2px solid transparent;
+            box-shadow: var(--shadow);
+            z-index: 1;
+        }
+        .bpmn-node:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+            filter: brightness(1.15);
+        }
+
+        .node-start {
+            background: #064e3b;
+            border-color: var(--accent-green);
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-weight: 600;
+            color: #6ee7b7;
+        }
+        .node-start::before {
+            content: '▶';
+            margin-right: 6px;
+            font-size: 0.7rem;
+        }
+
+        .node-end {
+            background: #7f1d1d;
+            border-color: var(--accent-red);
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-weight: 700;
+            color: #fca5a5;
+            border-width: 3px;
+        }
+        .node-end::after {
+            content: '■';
+            margin-left: 6px;
+            font-size: 0.6rem;
+        }
+
+        .node-task {
+            background: #1e3a5f;
+            border-color: #3b82f6;
+            color: #bfdbfe;
+            border-radius: 8px;
+            min-width: 100px;
+        }
+        .node-task.alt {
+            background: #1e293b;
+            border-color: #64748b;
+            color: #cbd5e1;
+        }
+
+        .node-gateway {
+            width: 40px;
+            height: 40px;
+            background: #78350f;
+            border-color: var(--accent-amber);
+            transform: rotate(45deg);
+            border-radius: 5px;
+            padding: 0;
+            min-width: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #fcd34d;
+        }
+        .node-gateway span {
+            transform: rotate(-45deg);
+        }
+        .node-gateway:hover {
+            transform: rotate(45deg) translateY(-2px);
+        }
+
+        /* Flow connectors (simulated arrows between nodes) */
+        .flow-arrow {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -2px;
+            user-select: none;
+        }
+        .flow-arrow.dashed {
+            opacity: 0.7;
+        }
+        .flow-arrow.dashed::after {
+            content: '---▸';
+            letter-spacing: 0px;
+            color: #94a3b8;
+        }
+        .flow-arrow.solid::after {
+            content: '──▸';
+            letter-spacing: 0px;
+            color: #94a3b8;
+        }
+        .flow-arrow.down {
+            flex-direction: column;
+            font-size: 0.9rem;
+            letter-spacing: 0;
+        }
+        .flow-arrow.down::after {
+            content: '▼';
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        .divider {
+            width: 2px;
+            height: 30px;
+            background: var(--border);
+            border-radius: 1px;
+            flex-shrink: 0;
+            margin: 0 8px;
+            opacity: 0.6;
+        }
+
+        .observation-footer {
+            margin: 24px 20px;
+            padding: 20px 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            max-width: 1600px;
+            margin-left: auto;
+            margin-right: auto;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .observation-footer strong {
+            color: var(--accent-cyan);
+        }
+        .observation-footer ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 8px;
+        }
+        .observation-footer li {
+            padding-left: 20px;
+            position: relative;
+            margin-bottom: 4px;
+        }
+        .observation-footer li::before {
+            content: '•';
+            position: absolute;
+            left: 4px;
+            color: var(--accent-blue);
+        }
+
+        @media (max-width: 900px) {
+            .swimlane {
+                flex-direction: column;
+            }
+            .swimlane-label {
+                width: 100%;
+                border-radius: var(--radius) var(--radius) 0 0;
+                border-right: 1px solid var(--border);
+                border-bottom: none;
+                flex-direction: row;
+                gap: 10px;
+                padding: 12px 16px;
+            }
+            .swimlane-content {
+                border-radius: 0 0 var(--radius) var(--radius);
+                flex-wrap: wrap;
+            }
+            .legend-bar {
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📋 Processo de Solicitações Internas</h1>
+        <p class="subtitle">Diagrama BPMN — Fluxo Operacional (AS-IS) com Swimlanes</p>
+    </header>
+
+    <div class="legend-bar">
+        <div class="legend-item"><div class="legend-dot start"></div> Evento de Início</div>
+        <div class="legend-item"><div class="legend-dot end"></div> Evento de Fim</div>
+        <div class="legend-item"><div class="legend-dot task"></div> Atividade / Tarefa</div>
+        <div class="legend-item"><div class="legend-dot gateway"></div> Gateway (Decisão)</div>
+        <div class="legend-item"><div class="legend-flow solid"></div> Fluxo de Sequência</div>
+        <div class="legend-item"><div class="legend-flow dashed"></div> Fluxo de Mensagem/Informação</div>
+    </div>
+
+    <div class="main-container">
+        <!-- Swimlane 1: Alta Direção -->
+        <div class="swimlane">
+            <div class="swimlane-label">
+                <span class="role-icon">🏛️</span>
+                <span class="role-name">ALTA DIREÇÃO</span>
+            </div>
+            <div class="swimlane-content">
+                <div class="bpmn-node node-task">Definir diretrizes e<br>prioridades estratégicas</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Acompanhar indicadores<br>e tomada de decisão</div>
+            </div>
+        </div>
+
+        <!-- Swimlane 2: Analista de Sistemas (Líder Técnico) -->
+        <div class="swimlane">
+            <div class="swimlane-label">
+                <span class="role-icon">💻</span>
+                <span class="role-name">ANALISTA DE SISTEMAS<br><small style="color:#94a3b8">Líder Técnico</small></span>
+            </div>
+            <div class="swimlane-content">
+                <div class="bpmn-node node-task">Mapear e analisar<br>processo atual (AS-IS)</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Identificar gargalos,<br>falhas e oportunidades</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Documentar requisitos<br>e propor melhorias (TO-BE)</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Especificar solução<br>e requisitos de sistema</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Acompanhar<br>desenvolvimento e testes</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Validar solução com<br>usuários e stakeholders</div>
+            </div>
+        </div>
+
+        <!-- Swimlane 3: Gestores de Área -->
+        <div class="swimlane">
+            <div class="swimlane-label">
+                <span class="role-icon">👔</span>
+                <span class="role-name">GESTORES DE ÁREA</span>
+            </div>
+            <div class="swimlane-content">
+                <div class="bpmn-node node-task">Receber e analisar<br>solicitação</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-gateway"><span>?</span></div>
+                <div style="display:flex; flex-direction:column; gap:6px; align-items:center;">
+                    <span style="font-size:0.7rem;color:#6ee7b7;">Sim</span>
+                    <div class="flow-arrow solid"></div>
+                </div>
+                <div class="bpmn-node node-task">Aprovar<br>solicitação</div>
+                <div class="divider"></div>
+                <div style="display:flex; flex-direction:column; gap:6px; align-items:center;">
+                    <span style="font-size:0.7rem;color:#fca5a5;">Não</span>
+                    <div class="flow-arrow solid"></div>
+                </div>
+                <div class="bpmn-node node-task alt">Devolver para revisão<br>com justificativa</div>
+            </div>
+        </div>
+
+        <!-- Swimlane 4: Colaboradores Solicitantes -->
+        <div class="swimlane">
+            <div class="swimlane-label">
+                <span class="role-icon">👤</span>
+                <span class="role-name">COLABORADORES<br>SOLICITANTES</span>
+            </div>
+            <div class="swimlane-content">
+                <div class="bpmn-node node-start">Iniciar solicitação</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Preencher formulário<br>de solicitação</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Enviar solicitação</div>
+                <div class="flow-arrow dashed"></div>
+                <div class="bpmn-node node-task alt">Executar atividade<br>solicitada</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task alt">Informar conclusão<br>da atividade</div>
+                <div class="flow-arrow dashed"></div>
+                <div class="bpmn-node node-end">Comunicar<br>solicitante</div>
+            </div>
+        </div>
+
+        <!-- Swimlane 5: Equipes Executoras -->
+        <div class="swimlane">
+            <div class="swimlane-label">
+                <span class="role-icon">⚙️</span>
+                <span class="role-name">EQUIPES<br>EXECUTORAS</span>
+            </div>
+            <div class="swimlane-content">
+                <div class="bpmn-node node-task">Receber solicitação<br>para execução</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Executar atividade<br>conforme solicitado</div>
+                <div class="flow-arrow dashed"></div>
+                <div class="bpmn-node node-task alt">Registrar conclusão<br>e evidências</div>
+            </div>
+        </div>
+
+        <!-- Swimlane 6: Apoio Administrativo -->
+        <div class="swimlane">
+            <div class="swimlane-label">
+                <span class="role-icon">📁</span>
+                <span class="role-name">APOIO<br>ADMINISTRATIVO</span>
+            </div>
+            <div class="swimlane-content">
+                <div class="bpmn-node node-task">Registrar solicitação<br>e documentos</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Acompanhar<br>andamento</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Arquivar<br>execução</div>
+                <div class="flow-arrow dashed"></div>
+                <div class="bpmn-node node-task alt">Comunicar<br>solicitante</div>
+            </div>
+        </div>
+
+        <!-- Swimlane 7: Qualidade / Processos -->
+        <div class="swimlane">
+            <div class="swimlane-label">
+                <span class="role-icon">✅</span>
+                <span class="role-name">QUALIDADE /<br>PROCESSOS</span>
+            </div>
+            <div class="swimlane-content">
+                <div class="bpmn-node node-task">Auditar processo e<br>verificar conformidade</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-gateway"><span>?</span></div>
+                <div style="display:flex; flex-direction:column; gap:6px; align-items:center;">
+                    <span style="font-size:0.7rem;color:#6ee7b7;">Sim</span>
+                    <div class="flow-arrow solid"></div>
+                </div>
+                <div class="bpmn-node node-task">Validar processo<br>e liberar</div>
+                <div class="divider"></div>
+                <div style="display:flex; flex-direction:column; gap:6px; align-items:center;">
+                    <span style="font-size:0.7rem;color:#fca5a5;">Não</span>
+                    <div class="flow-arrow solid"></div>
+                </div>
+                <div class="bpmn-node node-task alt">Registrar não<br>conformidades e<br>recomendações</div>
+            </div>
+        </div>
+
+        <!-- Swimlane 8: Treinamento e Suporte -->
+        <div class="swimlane">
+            <div class="swimlane-label">
+                <span class="role-icon">📚</span>
+                <span class="role-name">TREINAMENTO<br>E SUPORTE</span>
+            </div>
+            <div class="swimlane-content">
+                <div class="bpmn-node node-task">Elaborar materiais<br>de treinamento</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Treinar<br>usuários</div>
+                <div class="flow-arrow solid"></div>
+                <div class="bpmn-node node-task">Prestar suporte<br>contínuo</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="observation-footer">
+        <strong>📌 Observações do Diagrama AS-IS:</strong>
+        <ul>
+            <li>Este diagrama representa o processo atual de solicitações internas da organização, mapeado conforme levantamento.</li>
+            <li><strong>Setas sólidas (──▸)</strong> indicam fluxo de sequência / execução direta entre atividades.</li>
+            <li><strong>Setas tracejadas (---▸)</strong> indicam fluxos de informação, feedback e comunicação entre áreas.</li>
+            <li>O processo inicia com o colaborador solicitante e envolve progressivamente todas as áreas até a conclusão e melhoria contínua.</li>
+            <li><strong>Gateways (losangos)</strong> representam decisões: aprovação de gestores e verificação de conformidade pela Qualidade.</li>
+            <li>As swimlanes (raias horizontais) delimitam a responsabilidade de cada papel no fluxo.</li>
+        </ul>
+    </div>
+</body>
+</html>
